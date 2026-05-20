@@ -1,0 +1,7 @@
+langchain
+langchain-groq
+langgraph
+pydantic
+python-dotenv
+langsmith
+mcp # For Model Context Protocol

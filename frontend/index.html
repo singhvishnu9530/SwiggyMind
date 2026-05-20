@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SwiggyMind — AI Food Negotiator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #FF6B00;
+      --orange-light: #FF8C38;
+      --orange-glow: rgba(255,107,0,0.25);
+      --bg: #0A0A0F;
+      --surface: #13131A;
+      --surface2: #1C1C28;
+      --border: rgba(255,255,255,0.07);
+      --text: #F0F0F5;
+      --muted: #6B6B80;
+      --green: #22C55E;
+      --green-glow: rgba(34,197,94,0.2);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Background Glow ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 600px;
+      background: radial-gradient(ellipse, rgba(255,107,0,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Header ── */
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--orange), #FF3D00);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; box-shadow: 0 0 20px var(--orange-glow);
+    }
+    .logo-text { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+    .logo-text span { color: var(--orange); }
+    .badge {
+      font-size: 11px; font-weight: 600; letter-spacing: 1px;
+      color: var(--orange); background: var(--orange-glow);
+      border: 1px solid rgba(255,107,0,0.3); border-radius: 20px;
+      padding: 4px 12px; text-transform: uppercase;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 70px 20px 40px;
+    }
+    .hero-eyebrow {
+      font-size: 12px; font-weight: 600; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--orange);
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 68px);
+      font-weight: 900; line-height: 1.05;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.6) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 18px;
+    }
+    .hero h1 .accent {
+      background: linear-gradient(135deg, var(--orange), #FF3D00);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 17px; color: var(--muted); max-width: 520px;
+      margin: 0 auto 40px; line-height: 1.7;
+    }
+
+    /* ── Main Card ── */
+    .card {
+      position: relative; z-index: 1;
+      max-width: 680px; margin: 0 auto 30px;
+      background: var(--surface);
+      border: 1px solid var(--border); border-radius: 24px;
+      padding: 36px; overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,107,0,0.4), transparent);
+    }
+
+    /* ── Location Section ── */
+    .section-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+    }
+    .location-bar {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 18px; margin-bottom: 24px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .location-bar:hover { border-color: rgba(255,107,0,0.4); }
+    .location-bar.active { border-color: var(--green); }
+    .location-bar .pin { font-size: 20px; flex-shrink: 0; }
+    .location-text { flex: 1; }
+    .location-text .loc-title { font-size: 14px; font-weight: 600; }
+    .location-text .loc-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .loc-btn {
+      font-size: 12px; font-weight: 600; color: var(--orange);
+      background: var(--orange-glow); border: 1px solid rgba(255,107,0,0.3);
+      border-radius: 8px; padding: 6px 14px; cursor: pointer;
+      white-space: nowrap; transition: all 0.2s;
+    }
+    .loc-btn:hover { background: rgba(255,107,0,0.3); }
+
+    /* ── Inputs ── */
+    .input-group { margin-bottom: 20px; }
+    .input-group label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--muted); margin-bottom: 8px; letter-spacing: 0.5px;
+    }
+    textarea, input[type="number"] {
+      width: 100%; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 14px;
+      color: var(--text); font-family: 'Inter', sans-serif;
+      font-size: 15px; outline: none; transition: border 0.2s;
+    }
+    textarea:focus, input[type="number"]:focus { border-color: rgba(255,107,0,0.5); }
+    textarea { padding: 16px 18px; resize: none; height: 90px; }
+    input[type="number"] { padding: 14px 18px; }
+
+    /* ── Budget Row ── */
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .budget-prefix {
+      position: relative;
+    }
+    .budget-prefix span {
+      position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+      font-size: 16px; font-weight: 700; color: var(--orange);
+    }
+    .budget-prefix input { padding-left: 36px; }
+
+    /* ── Submit Button ── */
+    .btn-primary {
+      width: 100%; padding: 18px;
+      background: linear-gradient(135deg, var(--orange), #FF3D00);
+      border: none; border-radius: 14px; cursor: pointer;
+      font-size: 16px; font-weight: 700; color: #fff;
+      letter-spacing: 0.3px; transition: all 0.2s;
+      box-shadow: 0 4px 24px var(--orange-glow);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba(255,107,0,0.4); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── Loading ── */
+    .loading-card {
+      max-width: 680px; margin: 0 auto 30px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 40px 36px;
+      display: none; text-align: center;
+    }
+    .spinner {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 3px solid var(--border);
+      border-top-color: var(--orange);
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-steps { list-style: none; text-align: left; max-width: 320px; margin: 20px auto 0; }
+    .loading-steps li {
+      font-size: 13px; color: var(--muted); padding: 6px 0;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .loading-steps li.done { color: var(--green); }
+    .step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+    .step-dot.active { background: var(--orange); animation: pulse 1s infinite; }
+    .step-dot.done { background: var(--green); }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* ── Results ── */
+    .results { max-width: 680px; margin: 0 auto; display: none; }
+
+    .nearby-section { margin-bottom: 24px; }
+    .nearby-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .restaurant-chip {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px;
+      transition: border 0.2s;
+    }
+    .restaurant-chip:hover { border-color: rgba(255,107,0,0.3); }
+    .chip-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .chip-meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+    .chip-meta span { display: flex; align-items: center; gap: 4px; }
+    .chip-badge {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 2px 8px; margin-bottom: 6px; color: var(--muted);
+    }
+
+    /* ── Final Card ── */
+    .final-card {
+      background: var(--surface); border: 1px solid rgba(34,197,94,0.3);
+      border-radius: 24px; overflow: hidden; margin-bottom: 30px;
+    }
+    .final-header {
+      background: linear-gradient(135deg, rgba(34,197,94,0.15), rgba(34,197,94,0.05));
+      padding: 24px 28px; border-bottom: 1px solid rgba(34,197,94,0.15);
+      display: flex; align-items: center; gap: 14px;
+    }
+    .final-icon { font-size: 28px; }
+    .final-title { font-size: 18px; font-weight: 800; color: var(--green); }
+    .final-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .final-body { padding: 28px; }
+
+    .items-list { margin-bottom: 24px; }
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-name { font-size: 14px; font-weight: 500; }
+    .item-price { font-size: 14px; font-weight: 600; color: var(--orange); }
+
+    .bill-summary {
+      background: var(--surface2); border-radius: 14px; padding: 18px 20px;
+    }
+    .bill-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; color: var(--muted); padding: 5px 0;
+    }
+    .bill-row.total {
+      font-size: 16px; font-weight: 800; color: var(--text);
+      margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .bill-row .discount { color: var(--green); }
+    .eta-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--orange-glow); border: 1px solid rgba(255,107,0,0.3);
+      border-radius: 8px; padding: 6px 14px; font-size: 13px; font-weight: 600;
+      color: var(--orange); margin-top: 16px;
+    }
+
+    /* ── Agent Pipeline ── */
+    .pipeline {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 24px;
+    }
+    .pipeline-title { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .agent-steps { display: flex; align-items: center; gap: 0; }
+    .agent-step { flex: 1; text-align: center; }
+    .agent-step .step-icon { font-size: 22px; margin-bottom: 6px; }
+    .agent-step .step-name { font-size: 11px; font-weight: 600; color: var(--text); }
+    .agent-step .step-role { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .step-arrow { font-size: 14px; color: var(--muted); }
+
+    /* ── Error ── */
+    .error-card {
+      max-width: 680px; margin: 0 auto 30px;
+      background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 16px; padding: 20px 24px; display: none;
+      align-items: center; gap: 12px;
+    }
+    .error-card .error-icon { font-size: 20px; }
+    .error-card p { font-size: 14px; color: #ef4444; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🧠</div>
+    <div class="logo-text">Swiggy<span>Mind</span></div>
+  </div>
+  <div class="badge">Builders Club · MCP Demo</div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-eyebrow">Powered by LangGraph + Groq</div>
+  <h1>AI that negotiates your<br/><span class="accent">perfect meal</span></h1>
+  <p>Three AI agents — User, Restaurant, and Delivery — negotiate in real-time to find the best deal for you.</p>
+</section>
+
+<!-- Input Card -->
+<div class="card" id="inputCard">
+  <div class="section-label">Your Location</div>
+  <div class="location-bar" id="locationBar">
+    <div class="pin">📍</div>
+    <div class="location-text">
+      <div class="loc-title" id="locTitle">Detecting your location…</div>
+      <div class="loc-sub" id="locSub">Allow location access for nearby restaurants</div>
+    </div>
+    <button class="loc-btn" id="locBtn" onclick="requestLocation()">Allow</button>
+  </div>
+
+  <div class="input-group">
+    <label>WHAT ARE YOU CRAVING?</label>
+    <textarea id="intent" placeholder="e.g. I want 2 pizzas and a cold drink under ₹500">I want a couple of pizzas and a drink</textarea>
+  </div>
+
+  <div class="row">
+    <div class="input-group" style="margin-bottom:0">
+      <label>MAX BUDGET</label>
+      <div class="budget-prefix">
+        <span>₹</span>
+        <input type="number" id="budget" value="550" min="100" max="2000"/>
+      </div>
+    </div>
+    <div class="input-group" style="margin-bottom:0">
+      <label>DELIVERY RADIUS</label>
+      <div class="budget-prefix">
+        <span style="color:var(--muted);font-size:13px;">km</span>
+        <input type="number" id="radius" value="5" min="1" max="20" style="padding-left:44px"/>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:24px">
+    <button class="btn-primary" id="submitBtn" onclick="startNegotiation()" disabled>
+      🤖 Start AI Negotiation
+    </button>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-card" id="loadingCard">
+  <div class="spinner"></div>
+  <div style="font-size:17px;font-weight:700;margin-bottom:6px">Agents are negotiating…</div>
+  <div style="font-size:13px;color:var(--muted)">This usually takes 10–20 seconds</div>
+  <ul class="loading-steps" id="loadingSteps">
+    <li id="step1"><span class="step-dot active"></span>📍 Finding restaurants near you</li>
+    <li id="step2"><span class="step-dot"></span>💰 User Agent — minimizing cost</li>
+    <li id="step3"><span class="step-dot"></span>🍕 Restaurant Agent — maximizing value</li>
+    <li id="step4"><span class="step-dot"></span>🛵 Delivery Agent — calculating ETA</li>
+    <li id="step5"><span class="step-dot"></span>🤝 Mediator — finding best deal</li>
+  </ul>
+</div>
+
+<!-- Error -->
+<div class="error-card" id="errorCard">
+  <span class="error-icon">⚠️</span>
+  <p id="errorMsg">Something went wrong. Please try again.</p>
+</div>
+
+<!-- Results -->
+<div class="results" id="results">
+
+  <!-- Agent Pipeline Visual -->
+  <div class="pipeline">
+    <div class="pipeline-title">Agent Negotiation Pipeline</div>
+    <div class="agent-steps">
+      <div class="agent-step">
+        <div class="step-icon">📍</div>
+        <div class="step-name">Location</div>
+        <div class="step-role">GPS Filter</div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="agent-step">
+        <div class="step-icon">💰</div>
+        <div class="step-name">User Agent</div>
+        <div class="step-role">Min cost</div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="agent-step">
+        <div class="step-icon">🍕</div>
+        <div class="step-name">Restaurant</div>
+        <div class="step-role">Max margin</div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="agent-step">
+        <div class="step-icon">🛵</div>
+        <div class="step-name">Delivery</div>
+        <div class="step-role">Min distance</div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="agent-step">
+        <div class="step-icon">🤝</div>
+        <div class="step-name">Mediator</div>
+        <div class="step-role">Best deal</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nearby Restaurants -->
+  <div class="nearby-section">
+    <div class="section-label" style="margin-bottom:12px">Restaurants found near you</div>
+    <div class="nearby-grid" id="nearbyGrid"></div>
+  </div>
+
+  <!-- Final Recommendation -->
+  <div class="final-card" id="finalCard">
+    <div class="final-header">
+      <div class="final-icon">✅</div>
+      <div>
+        <div class="final-title">Best Deal Found</div>
+        <div class="final-sub" id="finalSub">Mediator reached an agreement</div>
+      </div>
+    </div>
+    <div class="final-body">
+      <div class="items-list" id="itemsList"></div>
+      <div class="bill-summary">
+        <div class="bill-row"><span>Subtotal</span><span id="bSubtotal"></span></div>
+        <div class="bill-row"><span>Discount</span><span class="discount" id="bDiscount"></span></div>
+        <div class="bill-row"><span>Delivery Fee</span><span id="bDelivery"></span></div>
+        <div class="bill-row total"><span>Total</span><span id="bTotal"></span></div>
+      </div>
+      <div class="eta-badge">🕐 <span id="etaText"></span> mins delivery</div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-bottom:40px">
+    <button class="btn-primary" style="max-width:300px;margin:0 auto" onclick="resetForm()">
+      🔄 Try Another Order
+    </button>
+  </div>
+</div>
+
+<script>
+  let userLat = null, userLng = null;
+
+  // ── Auto-detect location on page load ──────────────────
+  window.onload = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(onLocationSuccess, onLocationError, {
+        enableHighAccuracy: true, timeout: 8000
+      });
+    } else {
+      setLocationError("Geolocation not supported by your browser.");
+    }
+  };
+
+  function requestLocation() {
+    document.getElementById('locBtn').textContent = '…';
+    navigator.geolocation.getCurrentPosition(onLocationSuccess, onLocationError, {
+      enableHighAccuracy: true, timeout: 8000
+    });
+  }
+
+  function onLocationSuccess(pos) {
+    userLat = pos.coords.latitude;
+    userLng = pos.coords.longitude;
+
+    document.getElementById('locTitle').textContent = `${userLat.toFixed(4)}, ${userLng.toFixed(4)}`;
+    document.getElementById('locSub').textContent = 'Location detected via GPS ✓';
+    document.getElementById('locBtn').textContent = '✓ Got it';
+    document.getElementById('locBtn').style.color = 'var(--green)';
+    document.getElementById('locationBar').classList.add('active');
+    document.getElementById('submitBtn').disabled = false;
+  }
+
+  function onLocationError(err) {
+    // Fallback: use Koramangala coords for demo
+    userLat = 12.9352; userLng = 77.6245;
+    document.getElementById('locTitle').textContent = 'Koramangala, Bengaluru (Demo)';
+    document.getElementById('locSub').textContent = 'Using demo location — GPS was denied';
+    document.getElementById('locBtn').textContent = 'Demo';
+    document.getElementById('locationBar').classList.add('active');
+    document.getElementById('submitBtn').disabled = false;
+  }
+
+  function setLocationError(msg) {
+    document.getElementById('locSub').textContent = msg;
+  }
+
+  // ── Negotiation ────────────────────────────────────────
+  async function startNegotiation() {
+    const intent = document.getElementById('intent').value.trim();
+    const budget = parseFloat(document.getElementById('budget').value);
+    if (!intent || !budget || !userLat) return;
+
+    // Show loading, hide others
+    document.getElementById('inputCard').style.display = 'none';
+    document.getElementById('errorCard').style.display = 'none';
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('loadingCard').style.display = 'block';
+
+    animateSteps();
+
+    try {
+      const resp = await fetch('/api/negotiate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ intent, budget, lat: userLat, lng: userLng })
+      });
+
+      if (!resp.ok) throw new Error(`Server error: ${resp.status}`);
+      const data = await resp.json();
+      renderResults(data);
+    } catch (err) {
+      document.getElementById('loadingCard').style.display = 'none';
+      document.getElementById('errorCard').style.display = 'flex';
+      document.getElementById('errorMsg').textContent = err.message;
+    }
+  }
+
+  function animateSteps() {
+    const steps = ['step1','step2','step3','step4','step5'];
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i > 0) {
+        const prev = document.getElementById(steps[i-1]).querySelector('.step-dot');
+        prev.classList.remove('active'); prev.classList.add('done');
+        document.getElementById(steps[i-1]).style.color = 'var(--green)';
+      }
+      if (i < steps.length) {
+        document.getElementById(steps[i]).querySelector('.step-dot').classList.add('active');
+      }
+      i++;
+      if (i >= steps.length) clearInterval(interval);
+    }, 3000);
+  }
+
+  function renderResults(data) {
+    document.getElementById('loadingCard').style.display = 'none';
+    document.getElementById('results').style.display = 'block';
+
+    // Nearby restaurants
+    const grid = document.getElementById('nearbyGrid');
+    grid.innerHTML = '';
+    (data.nearby_restaurants || []).forEach(r => {
+      grid.innerHTML += `
+        <div class="restaurant-chip">
+          <div class="chip-badge">${r.cuisine}</div>
+          <div class="chip-name">${r.name}</div>
+          <div class="chip-meta">
+            <span>⭐ ${r.rating}</span>
+            <span>📍 ${r.distance_km} km</span>
+            <span>🕐 ${r.total_eta_mins} min</span>
+            <span>₹${r.delivery_fee} fee</span>
+          </div>
+        </div>`;
+    });
+
+    // Final recommendation
+    const fp = data.final_recommendation;
+    if (fp) {
+      document.getElementById('finalSub').textContent = `${data.location_detected} · ${data.message}`;
+      const itemsList = document.getElementById('itemsList');
+      itemsList.innerHTML = '';
+      fp.items.forEach(item => {
+        itemsList.innerHTML += `
+          <div class="item-row">
+            <span class="item-name">${item.name}</span>
+            <span class="item-price">₹${item.price}</span>
+          </div>`;
+      });
+      document.getElementById('bSubtotal').textContent = `₹${fp.total_price}`;
+      document.getElementById('bDiscount').textContent = `-₹${fp.discount}`;
+      document.getElementById('bDelivery').textContent = `+₹${fp.delivery_fee}`;
+      document.getElementById('bTotal').textContent = `₹${fp.total_cost}`;
+      document.getElementById('etaText').textContent = fp.estimated_time;
+    }
+
+    // Scroll to results
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function resetForm() {
+    document.getElementById('inputCard').style.display = 'block';
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('loadingCard').style.display = 'none';
+    // Reset loading steps
+    ['step1','step2','step3','step4','step5'].forEach(id => {
+      const el = document.getElementById(id);
+      el.style.color = '';
+      el.querySelector('.step-dot').className = 'step-dot';
+    });
+    document.getElementById('step1').querySelector('.step-dot').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
